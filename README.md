@@ -110,3 +110,9 @@ Introduced in the March 2025 MCP specification, it replaces the old HTTP + SSE t
 4. **Transport is independent of MCP primitives.** You can expose the same tools, resources and prompts over stdio or Streamable HTTP without changing their fundamental definitions.
 
 **Recommendation:** Focus on stdio for local integrations and Streamable HTTP for remote deployments. Keep HTTP + SSE in mind when working with legacy MCP implementations.
+
+### Creating the MCP Server
+
+- Initialize a `FastMCP` server instance named `mcp`.
+- Define server tools using the `@mcp.tool()` decorator.
+- `FastMCP` automatically generates the MCP schemas from function type hints and docstrings.
