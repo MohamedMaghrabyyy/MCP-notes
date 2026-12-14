@@ -111,6 +111,40 @@ Introduced in the March 2025 MCP specification, it replaces the old HTTP + SSE t
 
 **Recommendation:** Focus on stdio for local integrations and Streamable HTTP for remote deployments. Keep HTTP + SSE in mind when working with legacy MCP implementations.
 
+## Deploying an MCP Server Using Render
+
+[Render](https://render.com/) is a cloud hosting platform that allows you to deploy an MCP server directly from a GitHub repository without manually managing the underlying server infrastructure.
+
+### Deployment Process
+
+1. Push your MCP server project to a GitHub repository.
+2. Create a new **Web Service** on Render and connect your GitHub repository.
+3. Configure the deployment:
+   - **Runtime:** Python (or the language used by your server).
+   - **Build Command:** Installs the project's dependencies, e.g. `pip install -r requirements.txt`.
+   - **Start Command:** Runs the MCP server, e.g. `python research_server.py`.
+4. Configure any required environment variables and secrets.
+5. Deploy the service.
+
+Render automatically:
+- Clones the repository and builds the application.
+- Installs dependencies using the build command.
+- Runs the application using the start command.
+- Assigns the deployed service a public URL ending in `.onrender.com`.
+- Can automatically rebuild and redeploy the service whenever new commits are pushed to the connected branch.
+
+### Important Considerations for MCP
+
+- **Transport:** A remotely deployed MCP server should use Streamable HTTP rather than stdio, which is primarily intended for local subprocess communication.
+- **Endpoint:** FastMCP servers commonly expose the MCP endpoint at `/mcp`, so the full URL would look like `https://your-service.onrender.com/mcp`.
+- **Port:** Render provides a `PORT` environment variable. Your server must listen on the appropriate port and bind to `0.0.0.0` so it can receive external requests.
+- **Authentication:** If the server exposes private data or functionality, implement authentication to prevent unauthorized access.
+- **Free-tier limitations:** Free web services can spin down after 15 minutes of inactivity, resulting in cold starts when the next request arrives.
+
+**Key idea:** Render handles the infrastructure and deployment process. You provide the source code, dependencies, build command, and start command, while ensuring your MCP server is configured for remote communication.
+
+
+
 ### Creating the MCP Server
 
 - Initialize a `FastMCP` server instance named `mcp`.
